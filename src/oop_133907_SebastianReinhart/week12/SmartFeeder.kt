@@ -18,3 +18,21 @@ fun dispenseKibble(
     println("Kibble berhasil dikeluarkan!")
     return availableGram - requestedGram
 }
+
+fun main() {
+    var currentKibbleStock = 50
+
+    try {
+        dispenseKibble(
+            requestedGram = 80,
+            availableGram = currentKibbleStock,
+            isJammed = false
+        )
+    } catch (e: DispenserJamException) {
+        println("Error: ${e.message}")
+    } catch (e: FoodEmptyException) {
+        println("Error: ${e.message}")
+    } catch (e: Exception) {
+        println("Error umum: ${e.message}")
+    }
+}
