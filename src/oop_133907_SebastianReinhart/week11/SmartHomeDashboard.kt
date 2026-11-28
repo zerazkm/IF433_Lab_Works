@@ -35,4 +35,10 @@ fun main() {
     searchResult?.let {
         println(it.diagnose())
     }
+
+    println("\n=== SMART HOME SUMMARY ===")
+
+    with(homeDevices) {
+        println("Total perangkat: ${this.size}")
+    }
 }
