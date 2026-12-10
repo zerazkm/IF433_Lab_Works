@@ -74,10 +74,15 @@ fun main() {
             pnl = -10.0
         )
     )
+
     saveTrades(mockTrades, "crypto_trades.csv")
 
     File("crypto_trades.csv").appendText("CORRUPT_ID,DOGEUSDT,Hold,XX,YY\n")
 
     val loadedData = loadTrades("crypto_trades.csv")
     val totalPnl = loadedData.sumOf { it.pnl }
+
+    loadedData.forEach { println(it) }
+
+    println("==== TOTAL PnL BERSIH: $totalPnl ====")
 }
