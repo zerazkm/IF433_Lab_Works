@@ -27,13 +27,13 @@ class BadOrderProcessor {
 }
 
 interface OrderRepository {
-    fun saveOrder(itemName: String, price: Double, customerType: String)
+    fun saveOrder(itemName: String, price: Double)
 }
 
 class CsvOrderRepository : OrderRepository {
-    override fun saveOrder(itemName: String, price: Double, customerType: String) {
+    override fun saveOrder(itemName: String, price: Double) {
         File("orders.csv").bufferedWriter().use { writer ->
-            writer.append("$itemName,$price,$customerType\n")
+            writer.append("$itemName,$price\n")
         }
     }
 }
@@ -47,15 +47,32 @@ class EmailNotifier : NotificationService {
         println("Email terkirim: Pesanan $itemName Anda telah dikonfirmasi!")
     }
 }
+interface PricingStrategy {
+    fun calculate(price: Double): Double
+}
+
+class VipPricing : PricingStrategy {
+    override fun calculate(price: Double) = price * 0.90
+}
+
+class RegularPricing : PricingStrategy {
+    override fun calculate(price: Double) = price
+}
 
 class SafeOrderProcessor(
     private val repo: OrderRepository,
     private val notifier: NotificationService
 ) {
-    fun processOrder(itemName: String, finalPrice: Double, customerType: String) {
+    fun processOrder(
+        itemName: String,
+        basePrice: Double,
+        pricing: PricingStrategy
+    ) {
+        val finalPrice = pricing.calculate(basePrice)
+
         println("Memproses pesanan $itemName seharga $finalPrice")
 
-        repo.saveOrder(itemName, finalPrice, customerType)
+        repo.saveOrder(itemName, finalPrice)
 
         notifier.sendNotification(itemName)
     }
